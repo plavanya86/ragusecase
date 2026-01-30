@@ -9,6 +9,7 @@ from openai import AzureOpenAI
 # CONFIG
 # -------------------------
 
+
 # -------------------------
 # LOAD TICKETS
 # -------------------------
@@ -61,6 +62,7 @@ Category: {t['category']}
 
     return index, metadata
 
+
 index, metadata = build_or_load_index()
 
 # -------------------------
@@ -77,33 +79,41 @@ def search_tickets(query, category=None, top_k=3):
 
     results = []
     for dist, idx in zip(distances[0], indices[0]):
+        confidence = round(1 / (1 + dist), 2)
+
+        if confidence < 0.40:
+            continue
+
         ticket = metadata[idx]
 
         if category and ticket["category"] != category:
             continue
 
-        confidence = round(1 / (1 + dist), 2)
         ticket_with_score = ticket.copy()
         ticket_with_score["confidence"] = confidence
-
         results.append(ticket_with_score)
 
     return results
 
 # -------------------------
-# RAG RESPONSE
+# RAG RESPONSE (SAFE + DETAILED)
 # -------------------------
 def generate_response(query, category):
     results = search_tickets(query, category)
 
     if not results:
-        return "❌ No matching tickets found.", []
+        return (
+            "❌ I don’t have sufficient historical data to answer this issue.\n\n"
+            "Please verify the issue details or raise a new ticket.",
+            []
+        )
 
     context = ""
     for r in results:
         context += f"""
 Ticket ID: {r['ticket_id']}
 Issue: {r['issue_summary']}
+Description: {r['detailed_description']}
 Root Cause: {r['root_cause']}
 Workaround: {r['workaround']}
 L1 Instructions: {r['l1_instructions']}
@@ -112,38 +122,72 @@ Confidence: {r['confidence']}
 ---
 """
 
-    prompt = f"""
+    SYSTEM_PROMPT = """
+You are an IT Support RAG Assistant.
+
+Rules:
+- Answer ONLY using the provided ticket data
+- Do NOT add assumptions or new information
+- If information is missing, say:
+  "I don’t have enough information to answer this."
+- Avoid speculative words like likely, probably, might
+"""
+
+    USER_PROMPT = f"""
 User Issue:
 {query}
 
-Using the ticket history below, provide:
-1. Likely Root Cause
-2. Immediate Workaround
-3. Step-by-step L1 Instructions
-4. Long-term Resolution
-
 Ticket History:
 {context}
+
+Instructions:
+- Use ONLY the information present in the ticket history
+- You MAY rephrase and elaborate using the same data
+- Combine details from multiple tickets if relevant
+- Do NOT introduce new causes or steps
+
+Provide a detailed response with clear sections:
+
+Root Cause:
+Explain clearly using ticket data.
+
+Immediate Workaround:
+Explain what to do and why it helps.
+
+Step-by-step L1 Instructions:
+Provide numbered steps with clarity.
+
+Long-term Resolution:
+Explain the permanent fix based on historical tickets.
 """
 
     response = client.chat.completions.create(
         model=CHAT_MODEL,
         messages=[
-            {"role": "system", "content": "You are an experienced L1/L2 IT Support Assistant."},
-            {"role": "user", "content": prompt}
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": USER_PROMPT}
         ],
         temperature=0.2
     )
 
-    return response.choices[0].message.content, results
+    answer = response.choices[0].message.content.strip()
+
+    hallucination_words = ["likely", "probably", "might", "assumed", "typically"]
+    if any(word in answer.lower() for word in hallucination_words):
+        return (
+            "❌ I don’t have confirmed information for this issue based on past tickets.",
+            results
+        )
+
+    return answer, results
 
 # -------------------------
 # STREAMLIT UI
 # -------------------------
-st.set_page_config(page_title="IT Ticket RAG System", layout="wide")
+st.image("images/hcltech-new-logo.svg", width=90)
 
-st.title("🛠️ IT Support RAG System")
-st.write("Search past tickets and get AI-powered L1/L2 recommendations")
+st.title("🛠️ ITAssist Pro")
+st.write("Search historical tickets and get safe L1/L2 guidance")
 
 query = st.text_input("Describe the issue you are facing")
 
@@ -158,12 +202,10 @@ if st.button("Search"):
 
         answer, previous_tickets = generate_response(query, selected_category)
 
-        # AI Answer
-        st.markdown("## 🤖 AI Recommendation")
+        st.markdown("## 🤖 InsightEngine – Detailed Resolution")
         st.write(answer)
 
-        # Previous Tickets
-        st.markdown("## 📂 Previous Similar Tickets (For Reference)")
+        st.markdown("## 📂 Previous Similar Tickets")
 
         if not previous_tickets:
             st.info("No similar historical tickets found.")
@@ -174,6 +216,7 @@ if st.button("Search"):
                 ):
                     st.write(f"**Application:** {t['application']}")
                     st.write(f"**Category:** {t['category']}")
+                    st.write(f"**Description:** {t['detailed_description']}")
                     st.write(f"**Root Cause:** {t['root_cause']}")
                     st.write(f"**Workaround:** {t['workaround']}")
                     st.write(f"**L1 Instructions:** {t['l1_instructions']}")
