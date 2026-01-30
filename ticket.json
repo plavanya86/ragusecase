@@ -1,5 +1,139 @@
 [
   {
+    "ticket_id": "INC001",
+    "issue_summary": "Application not loading",
+    "detailed_description": "Users see a blank screen after login",
+    "root_cause": "Backend API service was down",
+    "workaround": "Restart the API service",
+    "l1_instructions": "Check service status and restart if stopped",
+    "long_term_fix": "Enable auto-restart and monitoring alerts",
+    "application": "Customer Portal",
+    "category": "Application"
+  },
+  {
+    "ticket_id": "INC002",
+    "issue_summary": "Login failure",
+    "detailed_description": "Users receive invalid credentials error",
+    "root_cause": "LDAP sync issue",
+    "workaround": "Manually sync LDAP",
+    "l1_instructions": "Run LDAP sync job and verify logs",
+    "long_term_fix": "Fix scheduled sync failure",
+    "application": "HR System",
+    "category": "Authentication"
+  },
+  {
+    "ticket_id": "INC003",
+    "issue_summary": "Slow application performance",
+    "detailed_description": "Application pages take more than 20 seconds to load",
+    "root_cause": "High CPU utilization on database server",
+    "workaround": "Restart database service during off-hours",
+    "l1_instructions": "Check CPU usage and inform L2 if above threshold",
+    "long_term_fix": "Scale database and optimize queries",
+    "application": "Billing System",
+    "category": "Performance"
+  },
+  {
+    "ticket_id": "INC004",
+    "issue_summary": "Email notifications not sent",
+    "detailed_description": "Users not receiving password reset emails",
+    "root_cause": "SMTP service credentials expired",
+    "workaround": "Update SMTP credentials",
+    "l1_instructions": "Validate SMTP config and test email",
+    "long_term_fix": "Automate credential rotation",
+    "application": "User Management",
+    "category": "Email"
+  },
+  {
+    "ticket_id": "INC005",
+    "issue_summary": "File upload failing",
+    "detailed_description": "Users see upload failed error for large files",
+    "root_cause": "File size limit misconfigured",
+    "workaround": "Increase upload size temporarily",
+    "l1_instructions": "Verify max upload size in config",
+    "long_term_fix": "Implement chunked uploads",
+    "application": "Document Portal",
+    "category": "Application"
+  },
+  {
+    "ticket_id": "INC006",
+    "issue_summary": "Session timeout too frequent",
+    "detailed_description": "Users logged out within 2 minutes",
+    "root_cause": "Session timeout value incorrectly set",
+    "workaround": "Increase timeout value",
+    "l1_instructions": "Update session timeout and restart app",
+    "long_term_fix": "Standardize session management",
+    "application": "Sales Dashboard",
+    "category": "Configuration"
+  },
+  {
+    "ticket_id": "INC007",
+    "issue_summary": "API returning 500 error",
+    "detailed_description": "Random failures observed in production API",
+    "root_cause": "Unhandled null pointer exception",
+    "workaround": "Restart API service",
+    "l1_instructions": "Collect logs and restart service",
+    "long_term_fix": "Add null checks and improve error handling",
+    "application": "Integration API",
+    "category": "API"
+  },
+  {
+    "ticket_id": "INC008",
+    "issue_summary": "Dashboard data mismatch",
+    "detailed_description": "Reported values do not match backend data",
+    "root_cause": "ETL job failure",
+    "workaround": "Re-run ETL job manually",
+    "l1_instructions": "Trigger ETL job and verify completion",
+    "long_term_fix": "Add ETL monitoring alerts",
+    "application": "Analytics Platform",
+    "category": "Data"
+  },
+  {
+    "ticket_id": "INC009",
+    "issue_summary": "Password reset not working",
+    "detailed_description": "Reset link expired immediately",
+    "root_cause": "Token expiry misconfiguration",
+    "workaround": "Extend token expiry duration",
+    "l1_instructions": "Update token expiry and test reset flow",
+    "long_term_fix": "Improve token validation logic",
+    "application": "User Management",
+    "category": "Authentication"
+  },
+  {
+    "ticket_id": "INC010",
+    "issue_summary": "Application crash on startup",
+    "detailed_description": "Application crashes immediately after deployment",
+    "root_cause": "Invalid configuration file",
+    "workaround": "Rollback to previous config",
+    "l1_instructions": "Compare configs and rollback",
+    "long_term_fix": "Introduce config validation",
+    "application": "Inventory System",
+    "category": "Deployment"
+  },
+  {
+    "ticket_id": "INC011",
+    "issue_summary": "Report generation failure",
+    "detailed_description": "Reports stuck in processing state",
+    "root_cause": "Background job service stopped",
+    "workaround": "Restart background job service",
+    "l1_instructions": "Check job service status and restart",
+    "long_term_fix": "Enable health checks",
+    "application": "Reporting Tool",
+    "category": "Batch Jobs"
+  },
+  {
+    "ticket_id": "INC012",
+    "issue_summary": "User unable to access application",
+    "detailed_description": "Access denied error shown",
+    "root_cause": "User role not assigned",
+    "workaround": "Assign correct role",
+    "l1_instructions": "Verify user role and update permissions",
+    "long_term_fix": "Automate role assignment",
+    "application": "Admin Portal",
+    "category": "Authorization"
+  },
+
+
+  {
     "ticket_id": "INC013",
     "issue_summary": "Application freezes intermittently",
     "detailed_description": "Users report the UI becomes unresponsive after navigating between pages",
